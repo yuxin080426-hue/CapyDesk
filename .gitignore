@@ -1,0 +1,14 @@
+*.exe
+*.pdb
+*.tmp
+*.log
+*.json
+.vs/
+bin/
+obj/
+checks/
+frames*/
+outfits/
+action11/
+winter13/
+shift12/
