@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Collections.Generic;
 
 partial class Art {
-    public bool NoFruit,WithFriend,DragFruit;
+    public bool NoFruit,WithFriend,DragFruit; internal int LastFace {get;private set;}
     DrawingContext g;
     const string ink="#41251D", fur="#A06640", honey="#D89C61", milk="#F2D7AF", white="#FFF8DE", mint="#E75929", pink="#FF7462";
     static Dictionary<string,Brush> colors=new Dictionary<string,Brush>();
@@ -145,7 +145,8 @@ partial class Art {
         bool hit=s=="play"&&phoneTime>3.04&&phoneTime<3.58;
         move(0,0);
         bool panic=s=="rush"||s=="smoke",smoke=s=="smoke", flop=s=="flop", stare=s=="stare", play=s=="play", caught=s=="caught",sleep=s=="sleep";
-        double breath=Math.Sin(t*2.7), beat=Math.Sin(t*25), age=t-b.last;
+        double breath=.78*Math.Sin(t*2.35)+.22*Math.Sin(t*3.73+.8), beat=Math.Sin(t*25), age=t-b.last;
+        UpdateLook(t,b,(!b.dragging&&(s=="idle"||s=="tap"||play)),play);
         double drop=flop?Smooth((age-.32)*4.7):sleep?1:stare?1-Smooth(age*4):0;
         double press=1-Smooth((age-.115)/.11);
         int hand=b.hand;
@@ -169,7 +170,9 @@ partial class Art {
         
         double liftChin=(!bed&&b.shirt!=0&&!play&&!flop&&fx!="loud"&&fx!="feed"&&fx!="delivery"&&fx!="hug"?8:0);
         double headX=lean+9*cuddle*b.soothe-11*snub+5*dizzy,headY=torsoY*.64+lift-liftChin+bow*29+(bath?-3:0)+(hit?6*Math.Exp(-6*Math.Max(0,phoneTime-3.1)):0)+cuddle*(2+2*Math.Cos(t*9))+temper*3;
-        headY+=nod+5*Math.Abs(flinch);headX+=4.2*flinch;
+                double notice=t-b.noticeAt;
+        double interest=skyPose<0&&fx==""&&s=="idle"&&!b.dragging?Smooth(notice/.18)*Smooth((1.23-notice)/.38):0;
+        headY+=nod+5*Math.Abs(flinch)-4.8*interest;headX+=4.2*flinch;
         bool dining=fx=="feed"||fx=="delivery"&&dt>=2.55;
         if(dining&&b.portion!=5){
             double u=fx=="feed"?dt:dt-2.55;
@@ -201,19 +204,27 @@ partial class Art {
         if(dining)MealShoulders(b);
         move(headX,headY);
         if(theme!=0&&!bath)move(0,6);
-        double turnHead=lean*.128+dizzy*13-7*snub-cuddle*b.soothe*8+(stare?-9:play?breath*2:flop?4*drop:breath*.85);
+        double turnHead=lean*.128+dizzy*13-7*snub-cuddle*b.soothe*8+skyTilt+headFollowX*.38-headFollowY*.18+(stare?-9:play?breath*2:flop?4*drop:breath*.85);
         rot(turnHead,170,126);
 
 
-        double blink=(t+1.1)%4.6;
+        // Normal blinks are layered over each eye; they no longer swap the mouth.
         bool rest=s=="idle"||s=="tap";
         int pose=(fx=="midnight"&&dt>=3||fx=="santa"||theme==2&&secondsToMidnight<0&&secondsToMidnight>-10)?3:fx=="sulk"?(dt<.18?2:dt<1.76?4:0):fx=="blink"||fx=="loud"?1:hit||fx=="dizzy"||panic&&!smoke?5:stare||caught||smoke||fx=="poke"||fx=="fall"?2:
             bath||fx=="pat"||fx=="feed"||fx=="delivery"&&dt>=2.55||play&&phoneTime>1.45&&phoneTime<2.45?3:
-            flop||sleep||blink<.115?1:fx=="angry"?4:play&&phoneTime>4&&Math.Sin(t*.83)>.75?3:0;
-        var lip=new RotateTransform(turnHead,170,126).Transform(new Point(172+(rest?b.eyeX*.52:0),(b.shirt==3?174:169)+(rest?b.eyeY*.45:0)));
+            flop||sleep?1:fx=="angry"?4:play&&phoneTime>4&&Math.Sin(t*.83)>.75?3:0;
+        var lip=new RotateTransform(turnHead,170,126).Transform(new Point(172+(rest||play?FaceLookX:0),(b.shirt==3?174:169)+(rest||play?FaceLookY:0)));
         mouth=new Point(lip.X+headX,lip.Y+headY+(theme!=0&&!bath?6:0));
-        if((WithFriend||skySmile)&&rest&&fx!="loud"&&blink>=.115)pose=3;
-        Face(pose,t,b,rest);
+        if(WithFriend&&rest&&fx!="loud")pose=3;
+                if(rest&&fx==""&&interest>.35)pose=CuriousPose;
+        if(fx=="sulk"&&dt>=.45&&dt<1.76)pose=SkepticalPose;
+        if(play&&!caught&&!hit&&phoneTime>.62&&phoneTime<2.20)pose=SneakPose;
+        double giftTime=fx=="delivery"?dt-2.55:dt;
+                if(dining&&b.portion==5&&giftTime>.10&&giftTime<=.35)pose=CuriousPose;
+        if(dining&&b.portion==5&&giftTime>.35&&giftTime<1.72)pose=SparklePose;
+        if(skyPose>=0&&rest&&(fx==""||fx=="loud"||fx=="blink"))pose=skyPose;
+        LastFace=pose;
+        Face(pose,t,b,rest||play,pose==3?skyBlush:0);
         if(fx=="dizzy")Stars(170,72,t);
         if(bath)Towel();
         else if(bed&&b.family){}
@@ -234,9 +245,9 @@ partial class Art {
         Hat(b.hat,t);pop();pop();}}
 
         // Anchor the bubble to the nostril, including during head tilts.
-        move(184+(rest?b.eyeX*.52:0),143+(rest?b.eyeY*.45:0));
+        move(184+(rest||play?FaceLookX:0),143+(rest||play?FaceLookY:0));
         double elapsed=t-b.popped;
-        if((fx!="loud"||Math.Abs(flinch)>.001||DragFruit||NoFruit)&&!panic&&!caught&&!stare&&!bath&&!hit&&!(fx=="delivery"&&dt>2.5)&&fx!="poke"&&fx!="feed"&&fx!="angry"&&fx!="sulk"&&elapsed>=.24){
+        if(pose!=2&&pose!=SparklePose&&pose!=CuriousPose&&!(skyPose>=0&&(pose==3||pose==5))&&(fx!="loud"||Math.Abs(flinch)>.001||DragFruit||NoFruit)&&!panic&&!caught&&!stare&&!bath&&!hit&&!(fx=="delivery"&&dt>2.5)&&fx!="poke"&&fx!="feed"&&fx!="angry"&&fx!="sulk"&&elapsed>=.24){
             double size=(sleep||flop?1.22:play?.5:.70)+.18*Math.Sin(t*3.4)-.28*press;
             rot(b.dragging?-b.sway:sleep||flop?-100:play?-25:-12+breath*8-29*flinch,0,0);
             g.PushTransform(new ScaleTransform(size,size));

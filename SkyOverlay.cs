@@ -201,7 +201,7 @@ partial class Pet {
         a.WithFriend=love;a.NoFruit=time>=-.80&&time<3.03;
         actor.hand=-1;actor.last=time<-.90?-100:3.10;actor.start=0;
         bool tap=time>=-.90&&time<-.71;actor.key=tap&&!vertical?13:0;actor.SetKey(13,tap&&!vertical);
-        if(time>=.04&&time<(love?.52:1.59))actor.Act("loud",4.04,love?.48:1.55);
+        if(time>=.04&&time<(love?.52:.58))actor.Act("loud",4.04,love?.48:.54);
         else{actor.fx="";actor.until=-1;}
         a.Draw(dc,actor,q);
     }

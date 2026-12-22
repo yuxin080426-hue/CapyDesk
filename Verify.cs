@@ -38,6 +38,14 @@ partial class Pet {
         Assert(frames>=3,"live render loop");
     }
     static int Verify(string[] args){
+        if(args[0]=="--life-proof"){
+            Directory.CreateDirectory(args[1]);
+            try{LifeProof(args[1]);return 0;}catch(Exception e){File.WriteAllText(Path.Combine(args[1],"error.txt"),e.ToString());return 1;}
+        }
+        if(args[0]=="--emotion-test"){
+            Directory.CreateDirectory(args[1]);
+            try{EmotionChecks(args[1]);return 0;}catch(Exception e){File.WriteAllText(Path.Combine(args[1],"error.txt"),e.ToString());return 1;}
+        }
         if(args[0]=="--stereo-test"||args[0]=="--audio-panel"||args[0]=="--speaker-check"){
             Directory.CreateDirectory(args[1]);
             try{

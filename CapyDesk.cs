@@ -86,7 +86,12 @@ partial class Pet{
                 b.eyeX+=(Math.Max(-6,Math.Min(6,(x-170)/21))-b.eyeX)*.25;
                 b.eyeY+=(Math.Max(-2,Math.Min(2,(y-111)/60))-b.eyeY)*.25;
                 if((m-at).Length>3){still=t;at=m;if(b.fx=="probe"||b.fx=="hug")b.until=t;}
-                inside=x>50&&x<290&&y>45&&y<268;
+                                inside=x>50&&x<290&&y>45&&y<268;
+                // Interest is only a brief response when the pointer approaches,
+                // not a continuous stimulus or an input history.
+                bool near=x>27&&x<313&&y>20&&y<270;
+                if(near&&!b.noticeNear&&!prefs.quiet&&focus.phase!=2&&t-b.last>.38&&b.Effect(t)==""&&t-b.noticeAt>2.1)b.noticeAt=t;
+                b.noticeNear=near;
                 if(focus.phase!=2&&!prefs.quiet&&t-b.last>.5&&inside&&b.Effect(t)==""&&t-still>2.2&&t-still<2.6)b.Act("probe",t,1.6);
                 if(focus.phase!=2&&!prefs.quiet&&t-b.last>.5&&inside&&t-still>5&&t-still<6&&b.Effect(t)=="")b.Act("hug",t,3);
             }
@@ -98,7 +103,7 @@ partial class Pet{
         if(sky!=null)SkyFrame(t);
         PaintFrame(t);
         if(desk!=null)RefreshDesk(t);
-        bool fast=b.mouseActive||t-mouseAt<.65||demo>=0||b.dragging||t-b.last<.55||t-b.fruit<3||b.stack>0||b.Effect(t)!=""||state=="play"||focus.phase==2;
+        bool fast=art.NeedsFaceFrames(t)||(t>=b.noticeAt&&t-b.noticeAt<1.23)||b.mouseActive||t-mouseAt<.65||demo>=0||b.dragging||t-b.last<.55||t-b.fruit<3||b.stack>0||b.Effect(t)!=""||state=="play"||focus.phase==2;
 
         int ms=fast?(prefs.savePower?42:22):(prefs.savePower?145:62);
         if(sky!=null)ms=Aim!=null&&!Aim.Busy?65:prefs.savePower?45:17;
@@ -119,7 +124,7 @@ partial class Pet{
         double d=t-demo;
         using(var g=frame.Open()){
             art.WithFriend=sky!=null&&sky.show.love;
-            art.SkyGesture(t-skyZero,false,art.WithFriend,sky!=null&&Aim==null);
+            art.SkyGesture(t-skyZero,sky!=null&&sky.show.year,art.WithFriend,sky!=null&&Aim==null);
             if(Aim!=null)DrawAim(g,t);
             else if(sky!=null&&t-skyZero<3.08){
                 launchArt.Viewer=art.Viewer;DrawLaunch(launchArt,launchActor,b,g,t-skyZero,sky.show.love,isFramed,sky.show.year);

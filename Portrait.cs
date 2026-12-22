@@ -34,6 +34,25 @@ partial class Art {
         return cells;
     }
     public static readonly BitmapSource[] faces=Sheet("Smooth",3),paws=Sheet("Paws",3),haircuts=Sheet("Hair",3), parts=Sheet("Props",3), snacks=Sheet("Treats",3), rooms=Sheet("Rooms",2), kit=Sheet("Kit",3);
+    // Feather only a small eye region into an original portrait. Head outline,
+    // ears, felt shading, nose and cheeks are untouched. No new raster assets.
+    static BitmapSource DetailFace(BitmapSource basis,BitmapSource detail,int left,int top,int right,int bottom,int feather){
+        var a=new FormatConvertedBitmap(basis,PixelFormats.Bgra32,null,0);
+        var b=new FormatConvertedBitmap(detail,PixelFormats.Bgra32,null,0);
+        int width=a.PixelWidth,height=a.PixelHeight,stride=width*4;
+        var x=new byte[height*stride];var y=new byte[x.Length];
+        a.CopyPixels(x,stride,0);b.CopyPixels(y,stride,0);
+        for(int py=Math.Max(0,top);py<Math.Min(height,bottom);py++)
+          for(int px=Math.Max(0,left);px<Math.Min(width,right);px++){
+            double d=Math.Min(Math.Min(px-left,right-1-px),Math.Min(py-top,bottom-1-py));
+            double k=Smooth(d/feather);int i=py*stride+px*4;
+            for(int c=0;c<3;c++)x[i+c]=(byte)Math.Round(x[i+c]+(y[i+c]-x[i+c])*k);
+          }
+        var outBmp=BitmapSource.Create(width,height,96,96,PixelFormats.Bgra32,null,x,stride);
+        outBmp.Freeze();return outBmp;
+    }
+    static readonly BitmapSource skepticalFace=DetailFace(faces[0],faces[4],322,180,415,232,11);
+    static readonly BitmapSource sneakyFace=DetailFace(faces[3],faces[0],323,202,419,277,13);
     static void Dye(string name,string stops,bool round=false){
         GradientBrush brush=round?(GradientBrush)new RadialGradientBrush{Center=new Point(.4,.37),GradientOrigin=new Point(.34,.26),RadiusX=.62,RadiusY=.64}:new LinearGradientBrush{StartPoint=new Point(.5,0),EndPoint=new Point(.5,1)};
         var palette=stops.Split(' ');
@@ -43,6 +62,7 @@ partial class Art {
     static Art(){
         Dye("foam","54FFFFFF 87C4F2FF A564B9CB EDF6FFFF",true);
         Dye("shadow","90421F0E 00421F0E",true);
+        Dye("cheekLight","BFFF7C84 66FF7C84 00FF7C84",true);
         Dye("pearl","F9FAFD E5E7EB C9CDD8");
         Dye("key","FFFFFF FFF9EB EDE1CB");
         Dye("jade","DBEFDC B4D6C4 9DC2B3");
@@ -88,14 +108,18 @@ partial class Art {
         }
         pop();pop();
     }
-    void Face(int pose,double t,Brain b,bool resting){
-        double look=resting?b.eyeX*.52:0;
-        move(look,resting?b.eyeY*.45:0);
+    void Face(int pose,double t,Brain b,bool resting,double blush=0){
+        move(resting?FaceLookX:0,resting?FaceLookY:0);
         E(172,197,93,20,"shadow");
-        if(b.shirt==3&&!bath){
-            Sprite(kit[2],187,119,342,261);
-            Sprite(faces[pose],170,131,213,193);
-        }else Sprite(faces[pose],170,126,211,196);
+        bool dino=b.shirt==3&&!bath;
+        if(dino)Sprite(kit[2],187,119,342,261);
+        var box=dino?new Rect(63.5,34.5,213,193):new Rect(64.5,28,211,196);
+        DrawLivingFace(pose,t,box,resting);
+        double offset=dino?4.5:0;
+        if(blush>0){
+            g.PushOpacity(Math.Min(.52,blush));
+            E(104,156+offset,17,16,"cheekLight");E(238,156+offset,17,16,"cheekLight");pop();
+        }
         if(theme==0&&b.hair>0&&b.shirt!=2&&b.shirt!=3&&!bath){
             double width=new double[]{0,103,174,179,200,172}[b.hair];
             rot(Math.Sin(t*3)*1.4,170,65);

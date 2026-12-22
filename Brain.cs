@@ -14,7 +14,7 @@ partial class Brain {
     public Point grabPoint=new Point(170,100);
     public double splashAt=-100,splashX=170;
     public int hand=1,count;
-    public double popped=-100,last=-100,start,shock=-1,scare=-1;
+    public double popped=-100,last=-100,start,shock=-1,scare=-1,noticeAt=-100; public bool noticeNear;
     public string State(double t){
         double a=t-last;
         if(t<shock)return "stare";

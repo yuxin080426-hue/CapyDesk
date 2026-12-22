@@ -135,7 +135,7 @@ partial class Pet {
             desk.Activate();return;
         }
         if(demo>=0)ResetShow();
-        var w=desk=new Window{Title="CapyDesk 1.8  ·  阿困的工位",WindowStyle=WindowStyle.None,
+        var w=desk=new Window{Title="CapyDesk 1.9  ·  阿困的工位",WindowStyle=WindowStyle.None,
             ResizeMode=ResizeMode.CanResize,AllowsTransparency=true,Background=Brushes.Transparent,
             Topmost=true,Owner=this,FontFamily=new FontFamily("Microsoft YaHei UI")};
         PlacePanel(true);
