@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -50,6 +50,7 @@ partial class Pet{
         if(name=="demo"||name=="outfits"||name=="features"){cueIndex=0;featureDemo=name=="features";outfitDemo=name=="outfits";demo=t;return;}
         if(name=="feed"||name=="delivery"){b.stress=0;}
         b.Act(name,t,duration);
+        if(name=="midnight"){miniLast=-.01;UpdateSkyAudio();SoundTick(t);}
         if((name=="feed"||name=="delivery")&&b.portion==5)b.reward=(b.hat+1+dice.Next(4))%5;
     }
     Point at;
@@ -60,7 +61,7 @@ partial class Pet{
         if(demo>=0&&t-demo>=ShowLength)ResetShow();
         FlyTick(t);SingleClick(t);focus.Tick(t);b.Tick(t);
         if(demo>=0&&featureDemo&&!shelved)FeatureSounds(t-demo);
-        CheckSky(DateTime.Now);
+        CheckSky(DateTime.Now);SoundTick(t);
         if(shelved)return;
         if(b.giftReady){b.giftReady=false;b.hat=b.reward;b.board=(b.board+1+dice.Next(3))%4;Remember();}
         UpdateMouse(t);
@@ -118,9 +119,10 @@ partial class Pet{
         double d=t-demo;
         using(var g=frame.Open()){
             art.WithFriend=sky!=null&&sky.show.love;
+            art.SkyGesture(t-skyZero,false,art.WithFriend,sky!=null&&Aim==null);
             if(Aim!=null)DrawAim(g,t);
             else if(sky!=null&&t-skyZero<3.08){
-                launchArt.Viewer=art.Viewer;DrawLaunch(launchArt,launchActor,b,g,t-skyZero,sky.show.love,isFramed);
+                launchArt.Viewer=art.Viewer;DrawLaunch(launchArt,launchActor,b,g,t-skyZero,sky.show.love,isFramed,sky.show.year);
             }else if(demo>=0&&d<ShowLength)art.Draw(g,featureDemo?Brain.Features(d):outfitDemo?Brain.OutfitDemo(d):Brain.Demo(d),d);
             else{
                 art.Draw(g,b,t,focus.phase==2&&b.Effect(t)=="");

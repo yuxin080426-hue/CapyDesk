@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -77,8 +77,8 @@ partial class Pet {
                 show.Draw(dc,t,from,81*scale,true,1);
                 dc.PushTransform(new TranslateTransform(pet.Left,pet.Top));
                 dc.PushTransform(new ScaleTransform(scale,scale));
-                if(t<3.08)DrawLaunch(artist,actor,subject,dc,t,false,vertical);
-                else{subject.start=t+3;artist.NoFruit=false;artist.Draw(dc,subject,t+3);}
+                if(t<3.08)DrawLaunch(artist,actor,subject,dc,t,false,vertical,year);
+                else{artist.SkyGesture(t,year,false,true);subject.start=t+3;artist.NoFruit=false;artist.Draw(dc,subject,t+3);}
                 dc.Pop();dc.Pop();
             }
             if(!movie)Save(v,w,h,Path.Combine(path,"shot"+i+".png"));
@@ -89,15 +89,12 @@ partial class Pet {
             }
         }
         if(movie){
-            int[] mix=new int[29*44100];
-            for(int p=0;p<2;p++)for(int j=0;j<skyCues.Length;j++){
-                int first=(int)(((p==0?1.04:9)+skyCues[j])*44100);
-                short[] pcm=SkySound.Sample(skyKinds[j]);
-                int end=p==0?6*44100:mix.Length;
-                for(int k=0;k<pcm.Length&&first+k<end;k++)mix[first+k]+=(int)(pcm[k]*Math.Min(1,(end-first-k)/6000.0));
-            }
-            using(var f=new BinaryWriter(File.Create(Path.Combine(path,"sky.pcm"))))
-                foreach(int s in mix)f.Write((short)Math.Max(-32000,Math.Min(32000,s)));
+            SkySampler.Render(Path.Combine(path,"sky.pcm"),2900,delegate(int tick,SkyMix m){
+                bool year=tick>=600;
+                if(tick==600)m.Clear();
+                double t=(tick-(year?900:104))*.01;
+                shows[year?1:0].Conduct(m,t-.005,t+.005,false);
+            },false);
         }
         File.WriteAllText(Path.Combine(path,"render.txt"),n+" frames in "+timer.Elapsed.TotalSeconds.ToString("0.00")+"s");
     }

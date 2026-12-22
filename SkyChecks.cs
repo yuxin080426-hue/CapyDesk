@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Interop;
@@ -22,7 +22,7 @@ partial class Pet {
         var p=new Pet(path);p.Show();p.OpenDesk();
         var w=p.desk;p.Page(7);LayOutPanel(w);
         Save((Visual)w.Content,(int)w.ActualWidth,(int)w.ActualHeight,Path.Combine(dir,"fire-panel.png"));
-        Assert(!p.prefs.workSky&&!p.prefs.newYearSky&&!p.prefs.skyAudio,"manual and silent by default");
+        Assert(!p.prefs.workSky&&!p.prefs.newYearSky&&p.prefs.skyAudio&&!p.prefs.autoSkyAudio,"manual on and automatic silent by default");
         p.partyPage=true;p.Page(7);LayOutPanel(w);Assert(p.list.ActualHeight<=518,"holiday page height");
         p.partyPage=false;p.Page(7);LayOutPanel(w);
         var original=p.b.hat;

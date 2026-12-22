@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 
@@ -89,7 +89,7 @@ partial class Art {
                 move(px,154);Scale(.78);
                 E(0,67,44,10,"shadow");
                 R(-39,39,78,28,12,"base");R(-41,36,82,12,6,"jade");
-                Pup(0,0,t,WithFriend?(NoFruit?"bath":"gift"):s=="rush"||s=="smoke"?"tap":s);pop();pop();
+                Pup(0,-friendJump,t,WithFriend?(NoFruit?"bath":"gift"):s=="rush"||s=="smoke"?"tap":s);pop();pop();
             }
         }
         if(!bath&&theme==0&&t-b.fruit<3){

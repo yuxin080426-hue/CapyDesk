@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -67,6 +67,8 @@ partial class Pet {
                 if(!drag&&local<3.08)DrawLaunch(art,actor,bear,dc,local,true,vertical);
                 else{
                     bear.start=t+3;art.NoFruit=drag&&touch.dragging;art.DragFruit=drag;
+                    art.SkyGesture(drag?t-touch.lastShot:local,false,!drag,!drag||!touch.dragging&&t-touch.lastShot<3);
+                    if(drag&&!touch.dragging&&t-touch.lastShot<.65)bear.Act("loud",touch.lastShot+3,.65);
                     art.WithFriend=!drag;art.Draw(dc,bear,t+3);art.DragFruit=false;
                 }
                 dc.Pop();dc.Pop();
@@ -80,17 +82,21 @@ partial class Pet {
             prev=t;
         }
         if(movie){
-            double[] starts={.45,1.25,1.7,1.96,2.55,3.91,4.24,4.97,6.19,7.38,9.69,10.07,10.34,10.73,11,11.61,13.95,14.75,15.19,15.46,16.05,17.41,17.74};
-            int[] types={0,1,2,2,2,2,2,0,1,1,1,2,2,2,2,1,0,1,2,2,2,2,2};
-            int[] mix=new int[18*44100];
-            for(int j=0;j<starts.Length;j++){
-                int first=(int)(starts[j]*44100);var pcm=SkySound.Sample(types[j]);
-                for(int k=0;k<pcm.Length&&first+k<mix.Length;k++){
-                    mix[first+k]+=(int)(pcm[k]*Math.Min(1,(mix.Length-first-k)/11025.0));
+            var shortShot=new AimBurst(scene.light,new Point(from.X-w*.097,from.Y-h*(vertical?.13:.11)),false,47);
+            var chain=new AimBurst(scene.light,new Point(w*.49,h*.3),true,94);
+            SkySampler.Render(Path.Combine(dir,"sound.pcm"),1800,delegate(int tick,SkyMix m){
+                if(tick==0)m.Configure(1,60,true,true);
+                if(tick==650||tick==1350){m.Clear();m.Configure(tick==650?0:2,60,true,true);}
+                if(tick<650||tick>=1350){
+                    double t=(tick-(tick<650?125:1475))*.01;
+                    (tick<650?scene:six).Conduct(m,t-.005,t+.005,false);
+                }else{
+                    if(tick>=690&&tick<738&&tick%15==0||tick>=886&&tick<969&&tick%15==0)
+                        m.Cue(Report.Fuse,from.X/w,.76);
+                    double u=(tick-738)*.01,v=(tick-969)*.01;
+                    shortShot.Conduct(m,u-.005,u+.005);chain.Conduct(m,v-.005,v+.005);
                 }
-            }
-            using(var file=new BinaryWriter(File.Create(Path.Combine(dir,"sound.pcm"))))
-                foreach(int sample in mix)file.Write((short)Math.Max(-32000,Math.Min(32000,sample)));
+            },false);
         }
     }
 }

@@ -48,36 +48,40 @@ partial class Pet {
     void AudioRow(bool mouse){
         bool muted=mouse?prefs.muteClicks:prefs.muteTyping;
         int level=mouse?prefs.clickLevel:prefs.tapLevel;
-        var line=new DockPanel{Margin=new Thickness(0,3,0,7)};
+        var line=new DockPanel{Height=36,Margin=new Thickness(0,7,7,5)};
+        string title=mouse?"鼠标音量":"键盘音量";
+        var caption=Label(title,15,dark,true);caption.Width=80;line.Children.Add(caption);
         var button=Btn(muted?"已关闭":"已开启",()=>{
             if(mouse)prefs.muteClicks=!prefs.muteClicks;else prefs.muteTyping=!prefs.muteTyping;
             audio.Clear();Remember();Page(8);
-        },muted?"#F5F0EC":"#FFE4C4",dark,36);button.Width=94;
+        },muted?"#F5F0EC":"#FFE4C4",dark,33);button.Width=102;button.Margin=new Thickness(3,0,0,0);
+        System.Windows.Automation.AutomationProperties.SetName(button,title+(muted?"已关闭":"已开启"));
         DockPanel.SetDock(button,Dock.Right);line.Children.Add(button);
-        var number=Label(level+"%",15,green,true);number.Width=61;number.Margin=new Thickness(0,0,0,8);
-        DockPanel.SetDock(number,Dock.Right);line.Children.Add(number);
-        var slider=new Slider{Minimum=0,Maximum=100,Value=level,TickFrequency=1,IsSnapToTickEnabled=true,IsEnabled=!muted,
-            Margin=new Thickness(0,0,17,8),VerticalAlignment=VerticalAlignment.Center};
-        slider.ValueChanged+=delegate{
-            int val=(int)Math.Round(slider.Value);number.Text=val+"%";
+        var slider=AddVolume(line,title,level,val=>{
             if(mouse)prefs.clickLevel=val;else prefs.tapLevel=val;
             if(val==0)audio.Clear();Remember();
-        };
-        line.Children.Add(slider);list.Children.Add(line);
+        });
+        slider.IsEnabled=!muted;
+        list.Children.Add(line);
         var row=new UniformGrid{Rows=1};
         var names=mouse?new[]{"左键","右键","中键","滚轮"}:new[]{"字母","空格","回车","退格"};
         var samples=mouse?new[]{HitSound.Left,HitSound.Right,HitSound.Middle,HitSound.Wheel}:new[]{HitSound.Tap,HitSound.Space,HitSound.Enter,HitSound.Back};
         for(int i=0;i<4;i++){
-            var sound=samples[i];var play=Btn("▶  "+names[i],()=>Sound(sound,true),"#F8F5F0",dark,35);
-            play.IsEnabled=!muted;row.Children.Add(play);
+            var sound=samples[i];var play=Btn("▶  "+names[i],()=>Sound(sound,true),"#F8F5F0",dark,33);
+            play.Margin=new Thickness(0,0,7,4);
+            play.IsEnabled=!muted;if(muted)play.Opacity=.48;row.Children.Add(play);
         }
         list.Children.Add(row);
     }
     void SoundPage(){
-        Section("音色");
-        Choices("清脆机械键|柔和奶油键",2,prefs.softSound?1:0,i=>{prefs.softSound=i==1;Remember();Sound(HitSound.Tap,true);});
-        Section("键盘音量");AudioRow(false);
-        Section("鼠标音量");AudioRow(true);
+        FireControls(false);
+        var row=new DockPanel{Margin=new Thickness(0,1,4,1)};
+        var title=Label("键鼠音色",15,dark,true);title.Width=85;
+        row.Children.Add(title);
+        row.Children.Add(SoundChoices(new[]{"清脆机械键","柔和奶油键"},prefs.softSound?1:0,
+            i=>{prefs.softSound=i==1;Remember();Sound(HitSound.Tap,true);}));
+        list.Children.Add(row);
+        AudioRow(false);AudioRow(true);
         soundStatus=Label("",13,muted);soundStatus.Margin=new Thickness(0,8,4,0);list.Children.Add(soundStatus);
     }
     void SoundNote(){

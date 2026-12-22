@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Collections.Generic;
@@ -169,6 +169,7 @@ partial class Art {
         
         double liftChin=(!bed&&b.shirt!=0&&!play&&!flop&&fx!="loud"&&fx!="feed"&&fx!="delivery"&&fx!="hug"?8:0);
         double headX=lean+9*cuddle*b.soothe-11*snub+5*dizzy,headY=torsoY*.64+lift-liftChin+bow*29+(bath?-3:0)+(hit?6*Math.Exp(-6*Math.Max(0,phoneTime-3.1)):0)+cuddle*(2+2*Math.Cos(t*9))+temper*3;
+        headY+=nod+5*Math.Abs(flinch);headX+=4.2*flinch;
         bool dining=fx=="feed"||fx=="delivery"&&dt>=2.55;
         if(dining&&b.portion!=5){
             double u=fx=="feed"?dt:dt-2.55;
@@ -211,7 +212,7 @@ partial class Art {
             flop||sleep||blink<.115?1:fx=="angry"?4:play&&phoneTime>4&&Math.Sin(t*.83)>.75?3:0;
         var lip=new RotateTransform(turnHead,170,126).Transform(new Point(172+(rest?b.eyeX*.52:0),(b.shirt==3?174:169)+(rest?b.eyeY*.45:0)));
         mouth=new Point(lip.X+headX,lip.Y+headY+(theme!=0&&!bath?6:0));
-        if(WithFriend&&rest&&fx!="loud"&&blink>=.115)pose=3;
+        if((WithFriend||skySmile)&&rest&&fx!="loud"&&blink>=.115)pose=3;
         Face(pose,t,b,rest);
         if(fx=="dizzy")Stars(170,72,t);
         if(bath)Towel();
@@ -235,9 +236,9 @@ partial class Art {
         // Anchor the bubble to the nostril, including during head tilts.
         move(184+(rest?b.eyeX*.52:0),143+(rest?b.eyeY*.45:0));
         double elapsed=t-b.popped;
-        if(fx!="loud"&&!panic&&!caught&&!stare&&!bath&&!hit&&!(fx=="delivery"&&dt>2.5)&&fx!="poke"&&fx!="feed"&&fx!="angry"&&fx!="sulk"&&elapsed>=.24){
+        if((fx!="loud"||Math.Abs(flinch)>.001||DragFruit||NoFruit)&&!panic&&!caught&&!stare&&!bath&&!hit&&!(fx=="delivery"&&dt>2.5)&&fx!="poke"&&fx!="feed"&&fx!="angry"&&fx!="sulk"&&elapsed>=.24){
             double size=(sleep||flop?1.22:play?.5:.70)+.18*Math.Sin(t*3.4)-.28*press;
-            rot(b.dragging?-b.sway:sleep||flop?-100:play?-25:-12+breath*8,0,0);
+            rot(b.dragging?-b.sway:sleep||flop?-100:play?-25:-12+breath*8-29*flinch,0,0);
             g.PushTransform(new ScaleTransform(size,size));
             D("M-2 0 Q-2 7 -7 13 C-28 42 20 52 15 23 Q13 15 5 8 L2 0Z","foam",.7);
              

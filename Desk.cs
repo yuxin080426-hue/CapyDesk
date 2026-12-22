@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Controls;
@@ -38,7 +38,7 @@ partial class Pet{
     }
     void RefreshDesk(double t){
         if(t<nextPreview)return;
-        nextPreview=t+.16;SoundNote();
+        nextPreview=t+.16;SoundNote();RefreshSoundControls();
         modeHint.Text=isFramed?"竖屏取景中  ·  已隐藏工资和按键":WishFocused?"写祝福时已暂停按键显示和音效":page==6&&desk.IsActive?"填写班次时不显示键名":!listening?"键盘联动已暂停":exact?"正在显示键名  ·  输入密码前请在设置中暂停":"只跟节奏  ·  不显示键名";
         stats[0].Text=(int)(t/60)+" 分钟";
         stats[1].Text=b.slacks+" 次";
@@ -74,7 +74,7 @@ partial class Pet{
         petSize=null;
         if(n!=page){pageScroll.ScrollToTop();ClearWish();}
         wishBox=null;
-        if(n==6||page==6||n==7||page==7)ClearInputs();soundStatus=null;ClearWorkPage();page=n;nextPreview=0;clockText=null;menu.Children.Clear();list.Children.Clear();
+        if(n==6||page==6||n==7||page==7)ClearInputs();ClearSoundControls();ClearWorkPage();page=n;nextPreview=0;clockText=null;menu.Children.Clear();list.Children.Clear();
         foreach(int i in new[]{0,1,2,3,4,6,7,8,5}){
             int j=i;
             var tab=Btn("",()=>Page(j),i==n?"#FCE6CA":paper,dark,39);tab.Width=i==0?85:70;tab.Margin=new Thickness(0,0,3,0);
@@ -83,7 +83,7 @@ partial class Pet{
             mark.FontFamily=new FontFamily("Segoe MDL2 Assets");mark.Margin=new Thickness(0,0,4,0);horizontal.Children.Add(mark);
             horizontal.Children.Add(Label(pages[i],14,i==n?green:muted,i==n));tab.Content=horizontal;menu.Children.Add(tab);
         }
-        list.Children.Add(Label(new[]{"阿困的小剧场","今天怎么穿","布置工位","给阿困加餐","温泉休息室","桌宠设置","上班倒计时",partyPage?"阿困的冬日派对":"桌面烟花","键鼠音效"}[n],25,dark,true));Note(n==7&&partyPage?"装扮可随日期切换，换回日常即可还原原有搭配。":hints[n]);
+        list.Children.Add(Label(new[]{"阿困的小剧场","今天怎么穿","布置工位","给阿困加餐","温泉休息室","桌宠设置","上班倒计时",partyPage?"阿困的冬日派对":"桌面烟花","音效设置"}[n],25,dark,true));Note(n==7&&partyPage?"装扮可随日期切换，换回日常即可还原原有搭配。":hints[n]);
         if(n==0){
             Section("动作点播");
             string[] acts={"phone","fruit","stack","angry","sulk","nap","poke","hug","pat","fall","bin","loud"};

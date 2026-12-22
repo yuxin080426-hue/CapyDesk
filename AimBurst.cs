@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 
 // One drag, one immutable score. Positions are pixels in the shared light
@@ -51,6 +51,14 @@ sealed class AimBurst {
         }
         Point finale=landscape?new Point(pivot,.31*h):new Point(w*.5,Bound(pivot-.125*span,h*.21,h*.38));
         shells[5]=Make(rng,finale,1.92,Shape.Willow,1,.295,138);
+    }
+    public void Conduct(SkyMix mix,double prev,double age){
+        foreach(Shell s in shells){
+            if(s.delay<=prev||s.delay>age||age-s.delay>.23)continue;
+            var type=s.shape==Shape.Peony?Report.Boom:s.shape==Shape.Willow?Report.Willow:
+                s.shape==Shape.Mum?Report.Petal:Report.Ring;
+            mix.Cue(type,s.at.X/light.Width,1,Math.Max(0,.32-s.at.Y/light.Height));
+        }
     }
     static double Bound(double v,double min,double max){return Math.Max(min,Math.Min(max,v));}
     static double Clamp(double v){return Bound(v,0,1);}

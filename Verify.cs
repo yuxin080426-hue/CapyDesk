@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -38,6 +38,15 @@ partial class Pet {
         Assert(frames>=3,"live render loop");
     }
     static int Verify(string[] args){
+        if(args[0]=="--stereo-test"||args[0]=="--audio-panel"||args[0]=="--speaker-check"){
+            Directory.CreateDirectory(args[1]);
+            try{
+                if(args[0]=="--speaker-check")SpeakerCheck(args[1]);
+                else if(args[0]=="--audio-panel")AudioPanelCheck(args[1]);
+                else StereoCheck(args[1]);
+                return 0;
+            }catch(Exception e){File.WriteAllText(Path.Combine(args[1],"error.txt"),e.ToString());return 1;}
+        }
         if(args[0]=="--wish-stills"||args[0]=="--wish-film"||args[0]=="--vertical-film"){
             Directory.CreateDirectory(args[1]);
             try{

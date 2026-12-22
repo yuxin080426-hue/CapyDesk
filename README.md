@@ -1,9 +1,19 @@
-# CapyDesk 1.7 · 阿困的工位
+# CapyDesk 1.8 · 阿困的工位
 
-[下载 Windows x64 免安装版](https://github.com/yuxin080426-hue/CapyDesk/releases/download/v1.7.0/CapyDesk-1.7-Windows-x64.zip) · [快速上手](QuickStart.md) · [所有版本](https://github.com/yuxin080426-hue/CapyDesk/releases)
+[下载 Windows 免安装版 ZIP](https://github.com/yuxin080426-hue/CapyDesk/releases/download/v1.8.0/CapyDesk-1.8-Windows-x64.zip) · [快速上手](QuickStart.md) · [历史版本](https://github.com/yuxin080426-hue/CapyDesk/releases)
 
-解压后运行 `CapyDesk-Windows/CapyDesk.exe`。右键阿困 → 烟花。普通模式默认显示键名，输入密码前请暂停键鼠联动。
+先退出旧版，解压后打开 CapyDesk-Windows 文件夹里的 CapyDesk.exe。右键阿困 → 音效 → 试听烟花。输入密码前请暂停键鼠联动。
 
+
+## 桌面烟花有声版
+
+先退出旧版，在 Windows 文件夹里启动 CapyDesk.exe。右键阿困 → 音效 → 试听烟花。听到一颗升空、主花炸响和左右两颗小花后，可直接在这个页面换风格。
+
+- **真实烟花** 把三段现场录音和合成声结合，升空、爆响和细碎余烬分别配合花形。**浪漫梦幻** 用泛音和短音阶突出爱心与水母。**可爱治愈** 用圆润的弹跳声回应阿困的动作。
+- 手动音效和自动音效独立。全新配置或缺少旧开关时，手动默认开，自动默认关，烟花音量 60%。1.7 曾把默认静音写成 false，1.8 无法区分主动关闭和旧默认值，因此保留已有 false。需要时请在「烟花」页开启「手动音效」。
+- 试听不改变开关。音量为零时试听禁用。烟花处于播放状态时也可以右键打开「烟花」，调整当前场次的开关和音量。下班和跨年是否自动点火在「烟花」里设置，是否自动出声在「音效」里设置。
+- 立体声随炸点左右移动，可关闭。回声单独可关。混音器始终限制过强的重叠信号。使用系统默认输出，不录音，不修改系统音量。设备暂时不可用会提示并重试，不补播离线期间整段烟花。
+- 「节日装扮与跳伞 → 模拟跨年」的三次倒数和小烟花使用手动开关。节日装饰平时循环的小烟花保持安静。声音素材来源及处理方法见 [AudioCredits.md](AudioCredits.md)。
 
 ## 把一句话送上天
 
@@ -20,19 +30,22 @@
 - 手动可选 20 秒、1 分钟或持续播放，点火和倒数时间另计。连续播放时每轮更换部分颜色、顺序和落点。自动播放始终只放一场。
 - 在「上班」页保存班次并打开「下班自动放烟花」。仅以保存的班次和星期判断，支持跨夜。金额和工资条开关不参与触发。「跨年自动放」按电脑本地时间，从年末最后 3 秒倒数到元旦零点。两项默认关闭。
 - 自动播放要求程序已启动、桌宠可见、控制台关闭。安静陪伴、前台应用占满阿困所在屏幕、拖动、跳伞、泡汤阶段或演示中会跳过自动触发。休眠或跳时不会补放。请在正常桌面上提前试播。
-- 烟花声音单独控制，默认关闭。可在「设置」开启节能模式以降低画面分辨率和帧率。烟花含快速亮点，介意时可关闭自动播放。
+- 手动和自动烟花分别控制声音。可在「设置」开启节能模式以降低画面分辨率和帧率。烟花含快速亮点，介意时可关闭自动播放。
 - 「烟花 → 节日装扮与跳伞」保留原版小烟花、圣诞、跨年装饰与降落伞。
 
 ### 构建和验证
 
 在 Windows 10/11 x64 用 PowerShell 运行 `build.ps1`。各诊断命令第二个参数都使用新的输出文件夹。测试使用隔离的设置文件，桌面层测试会短暂显示烟花。
 
+- `CapyDesk.exe --stereo-test mix-check` 离线渲染 24 秒对比 WAV，检查五分钟音序、声道、旧设置、音量、静音及限幅，不开扬声器。
+- `CapyDesk.exe --audio-panel panel-audio` 短暂显示窗口，检查手动与自动开关、两页联动、旧入口、隐藏和停止。此项不播放声音。
+- `CapyDesk.exe --speaker-check speaker-output` 会用默认设备低音量播放约 3.5 秒烟花和键鼠音效，记录音频缓冲区提交和归还状态。不会采集麦克风或系统声音。
 - `CapyDesk.exe --wish-test wish-check` 验证输入框、字数、键名保护、取景、位置和大小还原、拖动、连发及取消捕获。使用程序模拟的拖动坐标。
 - `--wish-stills` 输出两种比例的祝福样片。`--vertical-film`、`--wish-film` 分别输出 18 秒竖屏和横屏样片帧及 sound.pcm。`--celebrate-film` 输出 29 秒竖屏下班和跨年样片帧及 sky.pcm。均需指定输出目录。
 - `CapyDesk.exe --sky-test sky-check` 验证班次、年末触发、实际透明窗口、穿透与关闭。
 - `CapyDesk.exe --sky-stills samples` 输出关键帧。使用生成的测试壁纸，不读取桌面。
-- `CapyDesk.exe --sky-film frames` 导出 30 fps 的 JPEG 序列和 44.1 kHz 单声道 16 位小端 PCM 文件。开头 6 秒是下班场节选，接着是 3 秒倒数和 20 秒跨年场。
-- SkyShow.cs 和 SkyLight.cs 负责花形、轨迹、粒子、文字和光晕，SkyOverlay.cs 负责 Windows 透明层，SkyEvents.cs 负责时间判断，SkySound.cs 合成烟花声，SkyPage.cs 负责控制台。
+- `CapyDesk.exe --sky-film frames` 导出 30 fps 的 JPEG 序列和 44.1 kHz 双声道交错 16 位小端 PCM 文件。开头 6 秒是下班场节选，接着是 3 秒倒数和 20 秒跨年场。
+- SkyShow.cs 和 SkyLight.cs 负责花形、轨迹、粒子、文字和光晕，SkyOverlay.cs 负责 Windows 透明层，SkyEvents.cs 负责时间判断，SkyScore.cs 从花形时间表生成音效事件。SkyBank.cs 负责混合采样和合成，SkyMix.cs 负责立体声和限幅，SkyOutput.cs 负责 WinMM，SkySound.cs 管理音效生命周期。SkyPage.cs 与 FireControls.cs 提供控制台。
 
 ## 调整窗口和桌宠大小
 

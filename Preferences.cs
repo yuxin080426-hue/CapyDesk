@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
@@ -15,19 +15,28 @@ sealed class Preferences {
     [DataMember] public bool viewer,noChute;
     [DataMember] public int holiday;
     [DataMember] public int skyLength;
-    [DataMember] public bool clearSky,workSky,newYearSky,skyAudio;
+    [DataMember] public bool clearSky,workSky,newYearSky;
+    [DataMember] public bool skyAudio=true,autoSkyAudio,skyStereo=true,skyEcho=true;
+    [DataMember] public int skyVolume=60,skyStyle;
     [DataMember] public Schedule shift;
     [DataMember] public int width=374;
     [DataMember] public int panelWidth,panelHeight;
     [DataMember] public int tapLevel=36,clickLevel=31;
     [DataMember] public bool muteTyping,muteClicks,softSound;
-    [OnDeserializing] void AudioDefaults(StreamingContext state){tapLevel=36;clickLevel=31;}
+    // DataContract skips initializers. Set the defaults before loading fields so
+    // a saved "false" or volume 0 survives an upgrade from an earlier version.
+    [OnDeserializing] void AudioDefaults(StreamingContext state){
+        tapLevel=36;clickLevel=31;
+        skyAudio=skyStereo=skyEcho=true;skyVolume=60;
+    }
     [DataMember] public bool placed,paused,mouseOff,rhythmOnly,quiet,savePower;
     [DataMember] public double x,y;
     static int Within(int v,int n){return v<0||v>=n?0:v;}
     public void Normalize(){
         if(tapLevel<0||tapLevel>100)tapLevel=36;
         if(clickLevel<0||clickLevel>100)clickLevel=31;
+        if(skyVolume<0||skyVolume>100)skyVolume=60;
+        skyStyle=Within(skyStyle,3);
         if(width<238||width>560)width=374;
         if(panelWidth<1||panelHeight<1||panelWidth>32768||panelHeight>32768)panelWidth=panelHeight=0;
         if(!(Math.Abs(x)<100000&&Math.Abs(y)<100000)){placed=false;x=y=0;}

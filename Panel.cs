@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -135,7 +135,7 @@ partial class Pet {
             desk.Activate();return;
         }
         if(demo>=0)ResetShow();
-        var w=desk=new Window{Title="CapyDesk 1.7  ·  阿困的工位",WindowStyle=WindowStyle.None,
+        var w=desk=new Window{Title="CapyDesk 1.8  ·  阿困的工位",WindowStyle=WindowStyle.None,
             ResizeMode=ResizeMode.CanResize,AllowsTransparency=true,Background=Brushes.Transparent,
             Topmost=true,Owner=this,FontFamily=new FontFamily("Microsoft YaHei UI")};
         PlacePanel(true);
@@ -181,7 +181,7 @@ partial class Pet {
         w.KeyDown+=(o,e)=>{if(e.Key==Key.Escape)w.Close();};
         w.Closed+=delegate{
             ClearWish();
-            ClearWorkPage();soundStatus=null;desk=null;preview=null;menu=null;list=null;pageScroll=null;
+            ClearWorkPage();ClearSoundControls();desk=null;preview=null;menu=null;list=null;pageScroll=null;
             stats=null;live=null;clockText=null;demoButton=null;modeHint=null;petSize=null;SaveChanges();
         };
         Page(page);w.Show();

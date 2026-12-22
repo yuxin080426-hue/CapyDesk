@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -52,12 +52,12 @@ partial class Pet {
         if(partyPage){HolidayPage();return;}
         var cards=new UniformGrid{Rows=1,Margin=new Thickness(0,10,0,0)};
         cards.Children.Add(SkyCard(false));cards.Children.Add(SkyCard(true));list.Children.Add(cards);
+        FireControls(true);
         if(sky!=null){
             list.Children.Add(Btn("■    停止当前烟花",StopSky,dark,paper,41));
             Note(Aim!=null?"从头顶拖出橘子，在想放烟花的位置松手。拖得越远，烟花越多。":"演出中仍能操作桌面。点阿困可立即停止，也可使用托盘菜单。");
             return;
         }
-        if(skyError!="")Note(skyError);
         AddWish();
         var actions=new UniformGrid{Rows=1};
         aimButton=Btn("拖橘子点火",()=>BeginSky(false,false,null,null,false,true),"#FFDFAB",dark,38);
@@ -69,13 +69,12 @@ partial class Pet {
         frameButton.ToolTip="仅手动演出。阿困临时居中，隐藏键名和工资条，结束后还原。";
         actions.Children.Add(frameButton);list.Children.Add(actions);
         Choices("一场 20 秒|连放 1 分钟|持续播放",3,prefs.skyLength,i=>{prefs.skyLength=i;Remember();});
-        var options=new UniformGrid{Columns=2};
+        var options=new UniformGrid{Columns=3};
         options.Children.Add(SkyOption("下班自动放",prefs.workSky,()=>prefs.workSky=!prefs.workSky));
         options.Children.Add(SkyOption("跨年自动放",prefs.newYearSky,()=>prefs.newYearSky=!prefs.newYearSky));
-        options.Children.Add(SkyOption("烟花音效",prefs.skyAudio,()=>prefs.skyAudio=!prefs.skyAudio));
         options.Children.Add(SkyOption("桌面压暗",!prefs.clearSky,()=>prefs.clearSky=!prefs.clearSky));
         list.Children.Add(options);
-        Note(prefs.quiet?"安静陪伴中，仅手动点火。":
+        Note(skyError!=""?skyError:prefs.quiet?"安静陪伴中，仅手动点火。":
             prefs.workSky&&prefs.shift==null?"先在「上班」页保存班次，才能在下班时自动放烟花。":
             portraitWanted?"竖屏取景仅用于手动演出，期间隐藏键名和工资条，结束后还原。":"点阿困可停止。拖橘子模式可反复点火，不受播放时长限制。");
 

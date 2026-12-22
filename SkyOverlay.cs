@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Interop;
@@ -100,8 +100,6 @@ partial class Pet {
     string skyError="";
     readonly Art launchArt=new Art();
     readonly Brain launchActor=new Brain();
-    static readonly double[] skyCues={-.80,0,.43,.71,1.3,2.66,2.99,3.72,4.94,5.8,6.23,7.4,8.46,9.6,10.48,12.25,14.5,15.52,15.92,16.59,17.03};
-    static readonly int[] skyKinds={0,1,2,2,2,2,2,0,1,2,2,1,2,1,1,3,0,2,2,1,2};
     static double SkyLength(int mode){return mode==2?double.PositiveInfinity:mode==1?60:20;}
     static string YearWord(DateTime when){
         return (when.Month==1&&when.Day<=3?when.Year:when.Year+1).ToString();
@@ -127,8 +125,7 @@ partial class Pet {
             }
             var layer=new SkyOverlay(this,area,year,title??(year?YearWord(DateTime.Now):"下班啦"),prefs.savePower,!prefs.clearSky,b.shirt,love,isFramed,aim);
             sky=layer;layer.OpenUnder(this);
-            if(prefs.skyAudio&&!testing)skyAudio=new SkySound();
-            skyAuto=automatic;
+            skyAuto=automatic;UpdateSkyAudio();
             fireStart=T;skyZero=fireStart+(lead??(year?3.0:1.04));
             skyEnd=aim?double.PositiveInfinity:skyZero+SkyLength(automatic?0:prefs.skyLength);
             skyLast=fireStart-.01;
@@ -144,6 +141,9 @@ partial class Pet {
         }
     }
     void StopSky(){
+        StopAudition();
+        if(skyAudio!=null){recentSkyIssue=skyAudio.Status;skyAudio.Dispose();skyAudio=null;}
+        art.SkyGesture(0,false,false,false);
         if(sky==null){LeaveVertical();return;}
         if(Aim!=null){
             bool captured=Aim.dragging;CancelAim();
@@ -153,7 +153,6 @@ partial class Pet {
         LeaveVertical();
         art.WithFriend=false;
         if(old.IsVisible)old.Close();
-        if(skyAudio!=null){skyAudio.Dispose();skyAudio=null;}
         skyAuto=false;nextMeal=Math.Max(nextMeal,T+12);
         if(!shut&&!shelved){PaintFrame(T);if(desk!=null&&page==7)Page(7);}
     }
@@ -164,22 +163,15 @@ partial class Pet {
         if(t>=skyEnd||t>skyLast+3.0||shelved||(skyAuto&&prefs.quiet)){StopSky();return;}
         if(Aim!=null){skyLast=t;sky.DrawTarget(t,t-fireStart,skyAudio);return;}
         double now=t-skyZero,prev=skyLast-skyZero;
-        if(skyAudio!=null){
-            double part=Math.Floor(Math.Max(0,now)/SkyShow.Cycle)*SkyShow.Cycle;
-            for(int i=0;i<skyCues.Length;i++){
-                if(i==0&&part>0)continue;
-                double at=part+skyCues[i];
-                if(prev<at&&now>=at&&now-at<.23)skyAudio.Cue(skyKinds[i]);
-            }
-        }
+        bool more=skyEnd-skyZero>(Math.Floor(Math.Max(now,0)/SkyShow.Cycle)+1)*SkyShow.Cycle+.1;
+        if(skyAudio!=null)skyAudio.Conduct(sky.show,prev,now,more);
         skyLast=t;
         if(now>3&&t-b.last>.42&&b.Effect(t)==""&&!b.mouseActive){
             b.start=t;
             b.eyeX+=(Math.Cos(now*1.93)*4-b.eyeX)*.21;
             b.eyeY+=(-1.9-b.eyeY)*.24;
         }
-        sky.ShowFrame(now,Math.Min(1,Math.Min((t-fireStart)*5,(skyEnd-t)*2.4)),
-            skyEnd-skyZero>(Math.Floor(Math.Max(now,0)/SkyShow.Cycle)+1)*SkyShow.Cycle+.1);
+        sky.ShowFrame(now,Math.Min(1,Math.Min((t-fireStart)*5,(skyEnd-t)*2.4)),more);
     }
     // Called on every tick even while shelved. Missed events never form a queue.
     void CheckSky(DateTime now){
@@ -200,15 +192,16 @@ partial class Pet {
     }
     // A separate actor for the first three seconds keeps synthetic Enter
     // completely separate from user input and persisted costume settings.
-    static void DrawLaunch(Art a,Brain actor,Brain actual,DrawingContext dc,double time,bool love=false,bool vertical=false){
+    static void DrawLaunch(Art a,Brain actor,Brain actual,DrawingContext dc,double time,bool love=false,bool vertical=false,bool year=false){
         double q=time+4;
+        a.SkyGesture(time,year,love,true);
         actor.shirt=actual.shirt;actor.hair=actual.hair;actor.board=actual.board;
         actor.family=actual.family;actor.hat=0;actor.room=actual.room;
         actor.eyeY=time>-.8?-2:0;actor.eyeX=time>-.8?-3:0;
         a.WithFriend=love;a.NoFruit=time>=-.80&&time<3.03;
         actor.hand=-1;actor.last=time<-.90?-100:3.10;actor.start=0;
         bool tap=time>=-.90&&time<-.71;actor.key=tap&&!vertical?13:0;actor.SetKey(13,tap&&!vertical);
-        if(time>=.04&&time<1.59)actor.Act("loud",4.04,1.55);
+        if(time>=.04&&time<(love?.52:1.59))actor.Act("loud",4.04,love?.48:1.55);
         else{actor.fx="";actor.until=-1;}
         a.Draw(dc,actor,q);
     }

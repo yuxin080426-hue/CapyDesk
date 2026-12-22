@@ -14,12 +14,13 @@ sealed class FireAim {
     readonly double unit,threshold;
     readonly Rect bounds;
     readonly List<Flash> active=new List<Flash>(4);
-    static readonly double[] echo={.38,.65,1.04,1.31,1.92};
+    double nextSpark;
+    public double lastShot=-100;
     sealed class Flash {
         public AimBurst effect;
         public bool chain;
         public double start;
-        public int cue;
+        public double previous;
     }
     readonly Point[] trace=new Point[24];
     int count,index;
@@ -37,7 +38,7 @@ sealed class FireAim {
         bounds=new Rect(2,2,surface.Width-4,surface.Height-4);
     }
     public void Press(){
-        dragging=true;count=index=0;target=home;Move(home);
+        nextSpark=0;dragging=true;count=index=0;target=home;Move(home);
     }
     public void Cancel(){dragging=false;count=index=0;target=home;}
     public void Move(Point p){
@@ -53,7 +54,8 @@ sealed class FireAim {
             if(active.Count>=3)active.RemoveAt(0);
             LastChain=chain;
             active.Add(new Flash{start=t,chain=LastChain,effect=new AimBurst(pixels,target,LastChain,++Shots*47)});
-            if(audio!=null)audio.Cue(1);
+            lastShot=t;
+            if(audio!=null){active[active.Count-1].effect.Conduct(audio.mix,-.01,0);audio.Play();}
         }
         Cancel();
     }
@@ -63,13 +65,18 @@ sealed class FireAim {
             Flash f=active[j];double age=time-f.start;
             if(age>=f.effect.Duration){active.RemoveAt(j);continue;}
             if(age<0)continue;
-            if(f.chain)while(f.cue<echo.Length&&age>=echo[f.cue]){
-                if(audio!=null&&age-echo[f.cue]<.20)audio.Cue(f.cue==4?1:2);
-                f.cue++;
+            if(audio!=null&&f.chain){
+                int beforeShots=audio.mix.Fired;
+                f.effect.Conduct(audio.mix,f.previous,age);
+                if(beforeShots!=audio.mix.Fired)audio.Play();
             }
+            f.previous=age;
             f.effect.Draw(age);
         }
         if(dragging){
+            if(audio!=null&&time>=nextSpark&&(target-home).Length>size*.22){
+                audio.Cue(Report.Fuse,target.X/pixels.Width,chain?.92:.62);nextSpark=time+.145;
+            }
             Point a=target;
             for(int i=0;i<count;i++){
                 Point p=trace[(index+trace.Length-1-i)%trace.Length];
@@ -143,6 +150,8 @@ partial class Pet {
         launchActor.fx="";launchActor.until=0;launchActor.start=t;launchActor.last=-100;
         launchActor.ReleaseKeys();launchActor.key=0;
         launchArt.WithFriend=false;launchArt.DragFruit=true;
+        launchArt.SkyGesture(t-Aim.lastShot,false,false,!Aim.dragging&&t-Aim.lastShot<3);
+        if(!Aim.dragging&&t-Aim.lastShot<.65)launchActor.Act("loud",Aim.lastShot,.65);
         launchArt.Viewer=art.Viewer;launchArt.NoFruit=Aim.dragging;
         launchArt.Draw(dc,launchActor,t);
         launchArt.DragFruit=false;
