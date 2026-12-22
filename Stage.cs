@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 
@@ -80,7 +80,7 @@ partial class Art {
         if(bath)Spa(b,t);else Core(dc,b,t);
         if(pile){pop();pop();Stack(b,t);}
         if(b.dragging){pop();pop();pop();pop();}
-        if(!bath&&b.family&&!pile){
+        if(!bath&&(b.family||WithFriend)&&!pile){
             string s=b.State(t);
             if(b.dragging)Pup(52+17*Math.Sin(t*8),239+7*Math.Abs(Math.Cos(t*9)),t,s);
             else if(s=="sleep")Pup(170,101,t,s);
@@ -89,7 +89,7 @@ partial class Art {
                 move(px,154);Scale(.78);
                 E(0,67,44,10,"shadow");
                 R(-39,39,78,28,12,"base");R(-41,36,82,12,6,"jade");
-                Pup(0,0,t,s=="rush"||s=="smoke"?"tap":s);pop();pop();
+                Pup(0,0,t,WithFriend?(NoFruit?"bath":"gift"):s=="rush"||s=="smoke"?"tap":s);pop();pop();
             }
         }
         if(!bath&&theme==0&&t-b.fruit<3){

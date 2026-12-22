@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Globalization;
@@ -60,6 +60,7 @@ partial class Art {
         move(x,y+2*Math.Sin(t*4));rot(5*Math.Sin(3*t),0,8);
         Sprite(parts[2],0,23,72,57);
         Sprite(faces[mood=="bath"?3:mood=="tap"?4:mood=="sleep"?1:0],0,0,82,79);
+        if(mood=="gift")Sprite(parts[1],0,28,42,40);
         if(mood=="tap"){
             R(-28,27,56,28,6,"jade");
             for(int i=0;i<8;i++)R(-22+i%4*12,31+i/4*10,9,8,2,"key");

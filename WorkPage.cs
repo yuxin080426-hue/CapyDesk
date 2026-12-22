@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,11 +7,11 @@ using System.Windows.Media;
 
 partial class Pet {
     readonly DrawingGroup workStrip=new DrawingGroup();
-    bool ShowStrip{get{return prefs.shift!=null&&prefs.shift.strip;}}
+    bool ShowStrip{get{return !isFramed&&prefs.shift!=null&&prefs.shift.strip;}}
     double DesignHeight{get{return ShowStrip?346:300;}}
     long workSecond=-1;
     TextBlock amount,remaining,detail,notice;
-    Border meter;
+    ScaleTransform meter;
     TextBox salary,from,to,restAt,backAt;
     CheckBox restBox,stripBox,maskBox;
     readonly Button[] weekdays=new Button[7];
@@ -31,11 +31,11 @@ partial class Pet {
         if(ShowStrip)using(var g=workStrip.Open())DrawStrip(g,prefs.shift.At(now));
         if(amount==null)return;
         if(draft==null){
-            amount.Text="—";remaining.Text="请检查班次";detail.Text="之前保存的设置保持不变";meter.Width=0;return;
+            amount.Text="—";remaining.Text="请检查班次";detail.Text="之前保存的设置保持不变";meter.ScaleX=0;return;
         }
         var s=draft.At(now);
         amount.Text=s.money;remaining.Text=s.caption+"   "+s.timer;detail.Text=s.detail;
-        meter.Width=484*s.ratio;
+        meter.ScaleX=s.ratio;
     }
     static void StripText(DrawingContext dc,string value,double x,double y,double size,string color,bool bold){
         var f=new FormattedText(value,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
@@ -72,16 +72,30 @@ partial class Pet {
         box.Click+=delegate{EditShift();};row.Children.Add(box);return box;
     }
     void WorkPage(){
+        var title=(TextBlock)list.Children[0];list.Children.RemoveAt(0);
+        var header=new DockPanel();
+        var celebrate=new CheckBox{Content="下班自动放烟花",IsChecked=prefs.workSky,Cursor=System.Windows.Input.Cursors.Hand,
+            VerticalAlignment=VerticalAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center,
+            FontSize=14,Foreground=Paint(green),Margin=new Thickness(0,0,8,0),ToolTip="按已保存的班次结束时间播放一场。烟花偏好即时保存。"};
+        celebrate.Click+=delegate{
+            prefs.workSky=celebrate.IsChecked==true;Remember();
+            notice.Text=prefs.workSky?"已开启。按保存后的班次点火，请保持桌宠可见并关闭控制台。":"下班自动烟花已关闭。";
+        };
+        DockPanel.SetDock(celebrate,Dock.Right);header.Children.Add(celebrate);header.Children.Add(title);
+        list.Children.Insert(0,header);
         var a=prefs.shift??new Schedule();
-        var card=new Canvas{Height=123};
+        var card=Rows(20,42,28,12);card.Margin=new Thickness(19,10,19,11);
         list.Children.Add(new Border{CornerRadius=new CornerRadius(17),Background=Paint(dark),Child=card,Margin=new Thickness(0,8,7,12)});
-        Add(card,Label("本班已赚  ·  估算",13,"#F1D9BE"),19,13,183);
-        amount=Label("",29,"#FFBF72",true);Add(card,amount,18,34,246);
-        remaining=Label("",18,paper,true);Add(card,remaining,266,37,255);
-        detail=Label("",12,"#F1D9BE");Add(card,detail,19,77,420);
+        InCell(card,Label("本班已赚  ·  估算",13,"#F1D9BE"),0);
+        var totals=new UniformGrid{Rows=1,Columns=2};
+        amount=Label("",29,"#FFBF72",true);totals.Children.Add(amount);
+        remaining=Label("",18,paper,true);remaining.HorizontalAlignment=HorizontalAlignment.Right;
+        totals.Children.Add(remaining);InCell(card,totals,1);
+        detail=Label("",12,"#F1D9BE");InCell(card,detail,2);
         var track=new Border{Height=6,Background=Paint("#715548"),CornerRadius=new CornerRadius(3)};
-        meter=new Border{Height=6,Background=Paint(accent),CornerRadius=new CornerRadius(3),HorizontalAlignment=HorizontalAlignment.Left};
-        track.Child=meter;Add(card,track,19,103,484);
+        meter=new ScaleTransform(0,1);
+        track.Child=new Border{Background=Paint(accent),CornerRadius=new CornerRadius(3),RenderTransform=meter};
+        InCell(card,track,3);
         var times=new UniformGrid{Rows=1,Margin=new Thickness(0,0,0,13)};list.Children.Add(times);
         salary=Field(times,"日薪（元）",a.cents==0?"":(a.cents/100m).ToString("0.00",CultureInfo.InvariantCulture),9);
         from=Field(times,"上班",Schedule.Hm(a.begin),5);to=Field(times,"下班",Schedule.Hm(a.end),5);
@@ -121,6 +135,7 @@ partial class Pet {
         workSecond=-1;WorkTick(DateTime.Now);
     }
     void CommitShift(Schedule next){
+        StopSky();
         StopFlight();if(next!=null)next.ProtectPay();
         var previous=prefs.shift;prefs.shift=next;
         Remember();SaveChanges();

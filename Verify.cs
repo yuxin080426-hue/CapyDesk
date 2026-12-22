@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -38,6 +38,24 @@ partial class Pet {
         Assert(frames>=3,"live render loop");
     }
     static int Verify(string[] args){
+        if(args[0]=="--wish-stills"||args[0]=="--wish-film"||args[0]=="--vertical-film"){
+            Directory.CreateDirectory(args[1]);
+            try{
+                if(args[0]=="--wish-stills"){Wishes(args[1],false,false);Wishes(args[1],false,true);}
+                else Wishes(args[1],true,args[0]=="--vertical-film");
+                return 0;
+            }catch(Exception e){File.WriteAllText(Path.Combine(args[1],"error.txt"),e.ToString());return 1;}
+        }
+        if(args[0]=="--sky-stills"||args[0]=="--sky-film"||args[0]=="--celebrate-film"){
+            Directory.CreateDirectory(args[1]);
+            try{SkyReel(args[1],args[0]!="--sky-stills",args[0]=="--celebrate-film");return 0;}
+            catch(Exception e){File.WriteAllText(Path.Combine(args[1],"error.txt"),e.ToString());return 1;}
+        }
+        if(args[0]=="--panel"||args[0]=="--sky-test"||args[0]=="--wish-test"){
+            Directory.CreateDirectory(args[1]);
+            try{if(args[0]=="--panel")PanelChecks(args[1]);else if(args[0]=="--wish-test")WishChecks(args[1]);else SkyChecks(args[1]);return 0;}
+            catch(Exception e){File.WriteAllText(Path.Combine(args[1],"error.txt"),e.ToString());return 1;}
+        }
         if(args[0]!="--winter"&&args[0]!="--shift"&&args[0]!="--v11"&&args[0]!="--motion"&&args[0]!="--export"&&args[0]!="--outfits"&&args[0]!="--test")return 2;
         Directory.CreateDirectory(args[1]);
         try{

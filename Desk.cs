@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Controls;
@@ -11,6 +11,7 @@ using System.Collections.Generic;
 partial class Pet{
     Window desk;
     StackPanel list,menu;
+    ScrollViewer pageScroll;
     TextBlock[] stats;
     TextBlock clockText;
     Image preview;
@@ -18,8 +19,8 @@ partial class Pet{
     TextBlock live,modeHint;Button demoButton;int activeAct=-1;
     double nextPreview;
     const string dark="#35271F",green="#97502B",paper="#FFFDFA",muted="#79695E",accent="#FFAF5C";
-    readonly string[] pages={"小剧场","换装","工位","投喂","温泉","设置","上班","节日","音效"};
-    readonly string[] hints={"双击惹它生气，左右摸头能哄好。按住左右摇四下再松手，会头晕。","睡帽和恐龙帽会暂时遮住发型。","空格朝向阿困，鼠标在它的右手边。可在下方切换视角。","选好零食，再决定亲手投喂还是叫外卖。","专注 25 分钟后，阿困会泡 5 分钟温泉。","外观、位置和键盘模式自动保存，跟随窗口仅本次有效。","按本地时间估算，休息时暂停累计。金额仅作展示，不涉及实际转账。","节日装扮临时盖住头饰。换回日常后，原来的搭配会自动回来。","点下方按键试听。音量单独保存，不改变电脑的系统音量。"};
+    readonly string[] pages={"小剧场","换装","工位","投喂","温泉","设置","上班","烟花","音效"};
+    readonly string[] hints={"双击惹它生气，左右摸头能哄好。按住左右摇四下再松手，会头晕。","睡帽和恐龙帽会暂时遮住发型。","空格朝向阿困，鼠标在它的右手边。可在下方切换视角。","选好零食，再决定亲手投喂还是叫外卖。","专注 25 分钟后，阿困会泡 5 分钟温泉。","外观、位置和键盘模式自动保存，跟随窗口仅本次有效。","按本地时间估算，休息时暂停累计。金额仅作展示，不涉及实际转账。","点选一场演出，烟花会在阿困所在的屏幕绽放。","点下方按键试听。音量单独保存，不改变电脑的系统音量。"};
     Brush Paint(string c){return (Brush)new BrushConverter().ConvertFromString(c);}
     TextBlock Label(string text,double size=14,string c=dark,bool bold=false){
         return new TextBlock{Text=text,Foreground=Paint(c),FontSize=size,FontWeight=bold?FontWeights.Bold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,TextWrapping=TextWrapping.Wrap};
@@ -35,55 +36,15 @@ partial class Pet{
     void Add(Canvas c,FrameworkElement e,int x,int y,double width){
         Canvas.SetLeft(e,x);Canvas.SetTop(e,y);e.Width=width;c.Children.Add(e);
     }
-    void OpenDesk(){
-        if(desk!=null){desk.Activate();return;}
-        if(demo>=0)ResetShow();
-        var w=desk=new Window{Title="CapyDesk 1.5  ·  阿困的工位",Width=956,Height=625,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brushes.Transparent,WindowStartupLocation=WindowStartupLocation.CenterScreen,Topmost=true,Owner=this,FontFamily=new FontFamily("Microsoft YaHei UI")};
-        double factor=Math.Min(1,Math.Min(SystemParameters.WorkArea.Height/635,SystemParameters.WorkArea.Width/966));
-        w.Width*=factor;w.Height*=factor;
-        Canvas root=new Canvas{Width=956,Height=625};
-        var frame=new Border{Width=956,Height=625,CornerRadius=new CornerRadius(26),Background=Paint(paper),BorderThickness=new Thickness(1),BorderBrush=Paint("#C0BBA7"),Child=root};
-        w.Content=new Viewbox{Child=frame};
-
-        Add(root,new Image{Source=Art.parts[1],Height=50},18,11,51);
-        Add(root,Label("CapyDesk",23,dark,true),71,22,142);
-        menu=new StackPanel{Orientation=Orientation.Horizontal};Add(root,menu,202,19,687);
-        Add(root,Btn("×",w.Close,"#F4EFE9",dark,36),890,20,45);
-        Add(root,new Border{Background=Paint("#EDE6DF"),Height=1},0,73,956);
-        var fill=new LinearGradientBrush(Color.FromRgb(252,236,209),Color.FromRgb(238,202,169),82);
-        Add(root,new Border{CornerRadius=new CornerRadius(23),Background=fill,Height=460},24,98,352);
-        Add(root,Label("阿困",28,dark,true),48,116,135);
-        modeHint=Label("",13,"#795537");Add(root,modeHint,49,159,310);
-        var pill=new Border{CornerRadius=new CornerRadius(13),Height=27,Background=Paint("#A9FFFDF9")};
-        live=Label("●   发呆中",12,"#815235",true);live.HorizontalAlignment=HorizontalAlignment.Center;pill.Child=live;Add(root,pill,249,124,103);
-        preview=new Image{Source=PreviewImage(),Height=284,Stretch=Stretch.Uniform};RenderOptions.SetBitmapScalingMode(preview,BitmapScalingMode.HighQuality);
-        Add(root,preview,39,182,322);
-        Add(root,new Border{Background=Paint("#B8FFF9EF"),CornerRadius=new CornerRadius(15),Height=62},39,479,322);
-        stats=new TextBlock[3];
-        for(int i=0;i<3;i++){
-            var caption=Label(new[]{"陪伴时长","摸鱼","投喂"}[i],12,"#826348");
-            caption.TextAlignment=TextAlignment.Center;
-            Add(root,caption,43+105*i,488,103);
-            stats[i]=Label("",15,"#54331E",true);stats[i].TextAlignment=TextAlignment.Center;
-            Add(root,stats[i],43+105*i,508,103);
-        }
-        demoButton=Btn("▶    播放 36 秒演示",()=>{if(demo>=0)ResetShow();else Run("demo",36);},dark,paper,39);
-        Add(root,demoButton,25,570,248);Add(root,Btn("退出程序",Close,"#F4EFE9",muted,39),274,570,109);
-        list=new StackPanel();Add(root,list,407,101,531);
-        w.MouseLeftButtonDown+=delegate{if(Mouse.LeftButton==MouseButtonState.Pressed&&Mouse.GetPosition(root).Y<76)w.DragMove();};
-        w.KeyDown+=(o,e)=>{if(e.Key==Key.Escape)w.Close();};
-        w.Closed+=delegate{ClearWorkPage();soundStatus=null;desk=null;preview=null;menu=null;list=null;stats=null;live=null;clockText=null;demoButton=null;SaveChanges();};
-        Page(page);w.Show();
-    }
     void RefreshDesk(double t){
         if(t<nextPreview)return;
         nextPreview=t+.16;SoundNote();
-        modeHint.Text=page==6&&desk.IsActive?"填写班次时不显示键名":!listening?"键盘联动已暂停":exact?"正在显示键名  ·  输入密码前请在设置中暂停":"只跟节奏  ·  不显示键名";
+        modeHint.Text=isFramed?"竖屏取景中  ·  已隐藏工资和按键":WishFocused?"写祝福时已暂停按键显示和音效":page==6&&desk.IsActive?"填写班次时不显示键名":!listening?"键盘联动已暂停":exact?"正在显示键名  ·  输入密码前请在设置中暂停":"只跟节奏  ·  不显示键名";
         stats[0].Text=(int)(t/60)+" 分钟";
         stats[1].Text=b.slacks+" 次";
         stats[2].Text=b.meals+" 次";
         string state=b.State(t);
-        live.Text=saveError?"未能保存":"●  "+(flying?"跳伞中":demo>=0?"放映中":b.Effect(t)!=""?"互动中":focus.phase==2?"泡温泉":state=="play"?"摸鱼中":b.mouseActive?"用鼠标":state=="sleep"?"睡着了":state=="idle"?"发呆中":"上班中");
+        live.Text=sky!=null?"●  放烟花":saveError?"未能保存":"●  "+(flying?"跳伞中":demo>=0?"放映中":b.Effect(t)!=""?"互动中":focus.phase==2?"泡温泉":state=="play"?"摸鱼中":b.mouseActive?"用鼠标":state=="sleep"?"睡着了":state=="idle"?"发呆中":"上班中");
         demoButton.Content=demo>=0?"■    停止演示    "+Math.Max(0,ShowLength-(int)(t-demo))+" s":"▶    播放 36 秒演示";
         if(clockText!=null)clockText.Text=focus.Label(t);
     }
@@ -110,16 +71,19 @@ partial class Pet{
         list.Children.Add(row);
     }
     void Page(int n){
-        if(n==6||page==6)ClearInputs();soundStatus=null;ClearWorkPage();page=n;nextPreview=0;clockText=null;menu.Children.Clear();list.Children.Clear();
+        petSize=null;
+        if(n!=page){pageScroll.ScrollToTop();ClearWish();}
+        wishBox=null;
+        if(n==6||page==6||n==7||page==7)ClearInputs();soundStatus=null;ClearWorkPage();page=n;nextPreview=0;clockText=null;menu.Children.Clear();list.Children.Clear();
         foreach(int i in new[]{0,1,2,3,4,6,7,8,5}){
             int j=i;
-            var tab=Btn("",()=>Page(j),i==n?"#FCE6CA":paper,dark,39);tab.Width=i==0?83:68;
+            var tab=Btn("",()=>Page(j),i==n?"#FCE6CA":paper,dark,39);tab.Width=i==0?85:70;tab.Margin=new Thickness(0,0,3,0);
             var horizontal=new StackPanel{Orientation=Orientation.Horizontal};
             var mark=Label(new[]{"\uE714","\uE790","\uE7F8","\uE7BF","\uE916","\uE713","\uE823","\uE734","\uE767"}[i],16,i==n?green:muted);
             mark.FontFamily=new FontFamily("Segoe MDL2 Assets");mark.Margin=new Thickness(0,0,4,0);horizontal.Children.Add(mark);
             horizontal.Children.Add(Label(pages[i],14,i==n?green:muted,i==n));tab.Content=horizontal;menu.Children.Add(tab);
         }
-        list.Children.Add(Label(new[]{"阿困的小剧场","今天怎么穿","布置工位","给阿困加餐","温泉休息室","桌宠设置","上班倒计时","阿困的冬日派对","键鼠音效"}[n],25,dark,true));Note(hints[n]);
+        list.Children.Add(Label(new[]{"阿困的小剧场","今天怎么穿","布置工位","给阿困加餐","温泉休息室","桌宠设置","上班倒计时",partyPage?"阿困的冬日派对":"桌面烟花","键鼠音效"}[n],25,dark,true));Note(n==7&&partyPage?"装扮可随日期切换，换回日常即可还原原有搭配。":hints[n]);
         if(n==0){
             Section("动作点播");
             string[] acts={"phone","fruit","stack","angry","sulk","nap","poke","hug","pat","fall","bin","loud"};
@@ -162,7 +126,7 @@ partial class Pet{
             list.Children.Add(Btn("先试泡 10 秒",()=>Run("bath",10),accent));
             Note("点击水面会溅起水花。泡汤时保留当前计时，结束后自动返回工位。");
             list.Children.Add(new Image{Source=Art.snacks[4],Height=150});
-        }else if(n==8){SoundPage();}else if(n==7){HolidayPage();}else if(n==6){WorkPage();}else{
+        }else if(n==8){SoundPage();}else if(n==7){SkyPage();}else if(n==6){WorkPage();}else{
             Section("键鼠联动");
             Choices("暂停联动|只跟节奏|显示键名",3,!listening?0:exact?2:1,SetMode);
             Note("默认显示键名。输入密码或录屏前请切换为「只跟节奏」或暂停。");
@@ -171,12 +135,12 @@ partial class Pet{
             Section("陪伴方式");
             Choices("日常互动|安静陪伴",2,prefs.quiet?1:0,i=>{prefs.quiet=i==1;nextMeal=T+600;Remember();});
             Note("安静陪伴会关闭自动外卖、小水豚自动加入和悬停彩蛋。");
-            Section("桌宠大小与动画");
+            Section("桌宠大小与动画   ·   鼠标移到阿困上，按住 Ctrl 滚动滚轮");
             var row=new DockPanel();
             var sizeText=Label(((int)Width)+" px",13,green,true);sizeText.Width=65;
             DockPanel.SetDock(sizeText,Dock.Right);row.Children.Add(sizeText);
-            var slider=new Slider{Minimum=238,Maximum=560,Value=Width,Margin=new Thickness(0,4,16,3)};
-            slider.ValueChanged+=delegate{SizeTo(slider.Value);sizeText.Text=((int)Width)+" px";};
+            var slider=petSize=new Slider{Minimum=238,Maximum=560,Value=Width,Margin=new Thickness(0,4,16,3)};
+            slider.ValueChanged+=delegate{if(Math.Round(slider.Value)!=Width)SizeTo(slider.Value);sizeText.Text=((int)Width)+" px";};
             row.Children.Add(slider);list.Children.Add(row);
             var opts=new UniformGrid{Rows=1,Margin=new Thickness(0,10,0,0)};
             opts.Children.Add(Btn(prefs.savePower?"节能 · 开":"节能模式  ·  关",()=>{prefs.savePower=!prefs.savePower;Remember();Page(5);},prefs.savePower?"#FFE8CE":"#F8F5F0"));

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Threading;
 using System.Windows.Threading;
@@ -22,6 +22,7 @@ partial class Pet {
             if(trayImage==null)return;
             quick=new Forms.ContextMenuStrip();
             TrayCommand("打开阿困的工位",Reveal);
+            var fireworks=TrayCommand("桌面烟花",()=>{if(sky!=null)StopSky();else{Shelve(false);partyPage=false;OpenDesk();Page(7);}});
             hideItem=TrayCommand("隐藏桌宠",()=>Shelve(!shelved));
             TrayCommand("回到主屏右下角",()=>{Shelve(false);GoHome();RefreshPage();});
             quick.Items.Add(new Forms.ToolStripSeparator());
@@ -32,6 +33,7 @@ partial class Pet {
             quick.Items.Add(new Forms.ToolStripSeparator());
             TrayCommand("退出 CapyDesk",Close);
             quick.Opening+=delegate{
+                fireworks.Text=sky!=null?"停止桌面烟花":"桌面烟花";
                 hideItem.Text=shelved?"显示桌宠":"隐藏桌宠";
                 keyboardItem.Enabled=!shelved;
                 mouseItem.Enabled=listening&&!shelved;mouseItem.Checked=b.mouseEnabled;
@@ -96,10 +98,10 @@ partial class Pet {
     }
     void OnDisplayChange(object sender,EventArgs e){
         if(shut)return;
-        Dispatcher.BeginInvoke(new Action(delegate{if(!shut){StopFlight();ClampToScreen();if(!follow)Remember(true);}}));
+        Dispatcher.BeginInvoke(new Action(delegate{if(!shut){StopSky();StopFlight();ClampToScreen();PlacePanel(false);if(!follow)Remember(true);}}));
     }
     void Finish(){
-        shut=true;timer.Stop();
+        shut=true;timer.Stop();StopSky();
         if(!testing)Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=OnDisplayChange;
         if(listening)Toggle();
         DisposeTray();audio.Dispose();SaveChanges();

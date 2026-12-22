@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Input;
 
@@ -27,6 +27,7 @@ partial class Pet {
     double pendingClick=-1;
     Point clickAt;
     void Press(object sender,MouseButtonEventArgs e){
+        if(sky!=null){if(Aim!=null&&StartAim(e.GetPosition(this)))return;StopSky();return;}
         stroking.Reset();held=false;StopFlight();
         if(focus.phase==2||b.Effect(T)=="bath"){
             var pool=e.GetPosition(this);
@@ -62,6 +63,7 @@ partial class Pet {
     }
     void Motion(object sender,MouseEventArgs e){
         Point p=e.GetPosition(this);
+        if(sky!=null){if(Aim!=null&&Aim.dragging)Aim.Move(AimPoint(p));return;}
         double t=T;
         if(!held){
             if(!flying&&demo<0&&focus.phase!=2&&b.Effect(t)!="bath"&&b.Effect(t)!="feed"&&b.Effect(t)!="delivery"&&t-b.last>.28)Stroke(new Point(p.X*340/Width,p.Y*340/Width),t);
@@ -86,6 +88,7 @@ partial class Pet {
         shaken=false;
     }
     void Release(object sender,MouseButtonEventArgs e){
+        if(Aim!=null){ReleaseAim(e.GetPosition(this));return;}
         if(!held)return;
         bool drag=b.dragging;held=false;
         if(drag){ClampToScreen();if(!Launch(T,false)){DropPet(T);Remember(true);}}

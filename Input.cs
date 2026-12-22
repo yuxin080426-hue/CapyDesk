@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -66,6 +66,7 @@ partial class Pet:Window {
     }
     void KeyDownFrame(KeyPacket p){
         if(flying)return;
+        if(isFramed||WishFocused){b.key=0;b.ReleaseKeys();SoundReset();return;}
         if(desk!=null&&page==6&&desk.IsActive){b.ReleaseKeys();SoundReset();return;}
         if(!listening||shelved||shut||p.vkey==255||p.scan==255)return;
         int key=exact?(int)p.vkey:0;

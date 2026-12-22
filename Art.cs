@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Collections.Generic;
 
 partial class Art {
+    public bool NoFruit,WithFriend,DragFruit;
     DrawingContext g;
     const string ink="#41251D", fur="#A06640", honey="#D89C61", milk="#F2D7AF", white="#FFF8DE", mint="#E75929", pink="#FF7462";
     static Dictionary<string,Brush> colors=new Dictionary<string,Brush>();
@@ -210,6 +211,7 @@ partial class Art {
             flop||sleep||blink<.115?1:fx=="angry"?4:play&&phoneTime>4&&Math.Sin(t*.83)>.75?3:0;
         var lip=new RotateTransform(turnHead,170,126).Transform(new Point(172+(rest?b.eyeX*.52:0),(b.shirt==3?174:169)+(rest?b.eyeY*.45:0)));
         mouth=new Point(lip.X+headX,lip.Y+headY+(theme!=0&&!bath?6:0));
+        if(WithFriend&&rest&&fx!="loud"&&blink>=.115)pose=3;
         Face(pose,t,b,rest);
         if(fx=="dizzy")Stars(170,72,t);
         if(bath)Towel();
@@ -221,8 +223,8 @@ partial class Art {
             pop();
             if(theme==2&&(fx!="midnight"?secondsToMidnight>0||secondsToMidnight< -10:dt<3))Sprite(winter[4],170,64+liftChin*.55,63,56);
         }
-        else if(b.stack==0&&t-b.fruit>=3){
-        if(b.shirt==2&&b.hat==0){move(117,73);Scale(.38);Orange();pop();pop();}
+        else if(!NoFruit&&b.stack==0&&t-b.fruit>=3){
+        if(!DragFruit&&!WithFriend&&b.shirt==2&&b.hat==0){move(117,73);Scale(.38);Orange();pop();pop();}
         else{
         E(170,57,32,7,"shadow");
         // The mandarin lifts off, then rolls towards the lower ear.
